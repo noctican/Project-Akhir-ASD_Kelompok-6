@@ -176,7 +176,7 @@ Dari sisi kompleksitas, Binary Search memerlukan O(log n) waktu pada kasus terbu
 
 ### 4.2 Insertion Sort
 
-Insertion Sort diimplementasikan oleh Naufal Fadhil Arkani pada `src/sort/InsertionSort.java`. Class `InsertionSort` mengimplementasikan `SortingAlgorithm` dan dapat dijalankan melalui opsi **2. Insertion Sort** pada submenu sorting. Method `sort(int[] data)` mengurutkan data secara menaik langsung pada array yang sama.
+Class `InsertionSort` mengimplementasikan `SortingAlgorithm` dan dapat dijalankan melalui opsi **2. Insertion Sort** pada submenu sorting. Method `sort(int[] data)` mengurutkan data secara menaik langsung pada array yang sama.
 
 Perulangan dimulai dari indeks 1 karena satu elemen pertama sudah terurut. Pada setiap iterasi, nilai yang akan disisipkan disimpan di `key`, lalu elemen di sebelah kiri yang lebih besar dari `key` digeser satu posisi ke kanan. Setelah pergeseran selesai, `key` ditempatkan pada indeks `j + 1`. Kondisi `data[j] > key` mempertahankan urutan relatif elemen yang nilainya sama.
 
@@ -275,9 +275,9 @@ Pengujian dilakukan secara manual dengan menjalankan program dan memberi input l
 | 10 | Binary Search tanpa sorting | 2, lalu data acak, lalu 1 | Program menolak dan meminta sorting lebih dulu | Sesuai |
 | 11 | Pilihan menu tidak valid | 9 | Pesan pilihan tidak valid, menu ditampilkan ulang | Sesuai |
 | 12 | Keluar dari program | 4 | Program berhenti | Sesuai |
-| 13 | Insertion Sort dengan angka negatif dan duplikat | `[5, -2, 5, 0, -8]`, menu Sorting → Insertion Sort | `[-8, -2, 0, 5, 5]` dengan empat langkah penyisipan | Sesuai |
-| 14 | Insertion Sort dengan satu elemen | `[42]`, menu Sorting → Insertion Sort | `[42]` tanpa langkah penyisipan | Sesuai |
-| 15 | Insertion Sort dengan 17 elemen | `[16, 15, ..., 0]`, menu Sorting → Insertion Sort | `[0, 1, ..., 16]` tanpa detail langkah penyisipan | Sesuai |
+| 13 | Insertion Sort dengan angka negatif dan duplikat | 2, lalu 5 -2 5 0 -8, lalu `selesai`, lalu 1 dan 2 | Data terurut menjadi -8, -2, 0, 5, 5 dan empat langkah penyisipan ditampilkan | Sesuai |
+| 14 | Insertion Sort dengan satu elemen | 2, lalu 42, lalu `selesai`, lalu 1 dan 2 | Data tetap 42 dan hasil akhir ditampilkan tanpa langkah penyisipan | Sesuai |
+| 15 | Insertion Sort dengan 17 elemen | 2, lalu angka 16 sampai 0, lalu `selesai`, lalu 1 dan 2 | Data terurut dari 0 sampai 16 tanpa detail langkah penyisipan | Sesuai |
 
 Kasus 8 sampai 10 berkaitan langsung dengan Binary Search. Berikut keluaran lengkap untuk kasus 9, pencarian target yang tidak ada di dalam data:
 
