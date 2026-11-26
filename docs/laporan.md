@@ -41,6 +41,7 @@ Kelompok kami beranggotakan 4 orang, sehingga pembagian algoritma terdiri dari 2
     ├── search
     │   └── BinarySearch.java
     └── sort
+        └── InsertionSort.java
 ```
 
 Pembagian folder mengikuti tanggung jawab masing-masing anggota. Setiap class sorting diletakkan di `src/sort` dan setiap class searching di `src/search`, sehingga tidak ada file yang sama-sama perlu diubah saat digabung.
@@ -173,6 +174,89 @@ Penampilan ini dipakai saat pengujian untuk memeriksa apakah langkah yang diambi
 
 Dari sisi kompleksitas, Binary Search memerlukan O(log n) waktu pada kasus terburuk. Jumlah perbandingan berkurang drastis setiap kali jumlah elemen data bertambah dua kali lipat. Algoritma ini jauh lebih cepat dibanding pencarian linear yang memerlukan O(n), tetapi hanya dapat bekerja pada data yang sudah terurut.
 
+### 4.2 Insertion Sort
+
+Insertion Sort diimplementasikan oleh Naufal Fadhil Arkani pada `src/sort/InsertionSort.java`. Class `InsertionSort` mengimplementasikan `SortingAlgorithm` dan dapat dijalankan melalui opsi **2. Insertion Sort** pada submenu sorting. Method `sort(int[] data)` mengurutkan data secara menaik langsung pada array yang sama.
+
+Perulangan dimulai dari indeks 1 karena satu elemen pertama sudah terurut. Pada setiap iterasi, nilai yang akan disisipkan disimpan di `key`, lalu elemen di sebelah kiri yang lebih besar dari `key` digeser satu posisi ke kanan. Setelah pergeseran selesai, `key` ditempatkan pada indeks `j + 1`. Kondisi `data[j] > key` mempertahankan urutan relatif elemen yang nilainya sama.
+
+Implementasi lengkapnya sebagai berikut.
+
+```java
+package sort;
+
+import interfaces.SortingAlgorithm;
+
+public class InsertionSort implements SortingAlgorithm {
+
+    private static final int BATAS_LOG = 16;
+
+    @Override
+    public void sort(int[] data) {
+        boolean tampilkanLangkah = data.length <= BATAS_LOG;
+
+        System.out.println("\nProses Insertion Sort:");
+        if (tampilkanLangkah) {
+            System.out.println("Data awal: " + tampil(data));
+        } else {
+            System.out.println("(Data lebih dari " + BATAS_LOG + ", langkah detail tidak ditampilkan)");
+        }
+
+        for (int i = 1; i < data.length; i++) {
+            int key = data[i];
+            int j = i - 1;
+
+            while (j >= 0 && data[j] > key) {
+                data[j + 1] = data[j];
+                j--;
+            }
+            data[j + 1] = key;
+
+            if (tampilkanLangkah) {
+                System.out.println("Langkah " + i + ": sisipkan " + key + " dari indeks " + i + " ke indeks " + (j + 1));
+                System.out.println("  Hasil penyisipan: " + tampil(data));
+            }
+        }
+
+        if (tampilkanLangkah) {
+            System.out.println("Hasil akhir: " + tampil(data));
+        }
+    }
+
+    private String tampil(int[] data) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < data.length; i++) {
+            sb.append(data[i]);
+            if (i < data.length - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+}
+```
+
+Untuk data berisi paling banyak 16 elemen, program menampilkan data awal, indeks asal dan tujuan tiap penyisipan, serta hasil akhir. Method `tampil(int[] data)` membentuk teks array dengan `StringBuilder` dan perulangan `for`. Jika jumlah elemen melebihi 16, pengurutan tetap berjalan dan hasilnya ditampilkan oleh program utama.
+
+Contoh keluaran Insertion Sort untuk data `[5, -2, 5, 0, -8]` ditunjukkan di bawah ini.
+
+```text
+Proses Insertion Sort:
+Data awal: [5, -2, 5, 0, -8]
+Langkah 1: sisipkan -2 dari indeks 1 ke indeks 0
+  Hasil penyisipan: [-2, 5, 5, 0, -8]
+Langkah 2: sisipkan 5 dari indeks 2 ke indeks 2
+  Hasil penyisipan: [-2, 5, 5, 0, -8]
+Langkah 3: sisipkan 0 dari indeks 3 ke indeks 1
+  Hasil penyisipan: [-2, 0, 5, 5, -8]
+Langkah 4: sisipkan -8 dari indeks 4 ke indeks 0
+  Hasil penyisipan: [-8, -2, 0, 5, 5]
+Hasil akhir: [-8, -2, 0, 5, 5]
+```
+
+Proses pengurutan memerlukan waktu O(n) jika data sudah terurut dan O(n²) pada kasus terburuk, misalnya saat data terurut menurun. Proses pengurutan menggunakan ruang bantu O(1).
+
 ## 5. Pengujian
 
 Pengujian dilakukan secara manual dengan menjalankan program dan memberi input lewat terminal. Tabel di bawah ini merangkum skenario pengujian beserta hasilnya.
@@ -191,6 +275,9 @@ Pengujian dilakukan secara manual dengan menjalankan program dan memberi input l
 | 10 | Binary Search tanpa sorting | 2, lalu data acak, lalu 1 | Program menolak dan meminta sorting lebih dulu | Sesuai |
 | 11 | Pilihan menu tidak valid | 9 | Pesan pilihan tidak valid, menu ditampilkan ulang | Sesuai |
 | 12 | Keluar dari program | 4 | Program berhenti | Sesuai |
+| 13 | Insertion Sort dengan angka negatif dan duplikat | `[5, -2, 5, 0, -8]`, menu Sorting → Insertion Sort | `[-8, -2, 0, 5, 5]` dengan empat langkah penyisipan | Sesuai |
+| 14 | Insertion Sort dengan satu elemen | `[42]`, menu Sorting → Insertion Sort | `[42]` tanpa langkah penyisipan | Sesuai |
+| 15 | Insertion Sort dengan 17 elemen | `[16, 15, ..., 0]`, menu Sorting → Insertion Sort | `[0, 1, ..., 16]` tanpa detail langkah penyisipan | Sesuai |
 
 Kasus 8 sampai 10 berkaitan langsung dengan Binary Search. Berikut keluaran lengkap untuk kasus 9, pencarian target yang tidak ada di dalam data:
 
@@ -253,4 +340,4 @@ https://github.com/noctican/Project-Akhir-ASD_Kelompok-6
 | 1 | Hudzaifah | 255150200111022 | - |
 | 2 | Candra Andika Putra | 255150200111035 | Program utama, interface, Binary Search |
 | 3 | Muhammad Hafizh Raihan | 255150200111036 | - |
-| 4 | Naufal Fadhil Arkani | 255150200111037 | - |
+| 4 | Naufal Fadhil Arkani | 255150200111037 | Insertion Sort |
