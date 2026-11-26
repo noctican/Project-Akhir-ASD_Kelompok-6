@@ -3,8 +3,11 @@
 ## Cover
 
 Mata Kuliah: Algoritma dan Struktur Data
-Kelas: [kelas]
-Dosen: [nama dosen]
+
+Kelas: TIF-F
+
+Dosen: Naser Jawas, S.T., M.Kom., Ph.D
+
 Kelompok: 6
 
 ### Anggota
