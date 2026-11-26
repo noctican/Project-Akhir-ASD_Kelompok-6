@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.Scanner;
 import search.BinarySearch;
+import sort.InsertionSort;
 import sort.MergeSort;
 
 public class Main {
@@ -144,21 +145,24 @@ public class Main {
     private static boolean sortingMenu(Scanner scanner, int[] data) {
         System.out.println("\n## Pilih Algoritma Sorting ##");
         System.out.println("1. Merge Sort");
-        System.out.println("2. Algoritma Sorting 2 (belum diimplementasikan)");
+        System.out.println("2. Insertion Sort");
         System.out.println("3. Urutkan dengan Arrays.sort (sementara untuk pengujian)");
         System.out.print("Pilih sorting: ");
 
         String choice = scanner.nextLine().trim();
 
+        SortingAlgorithm sorter;
         switch (choice) {
             case "1":
-                SortingAlgorithm sorter = new MergeSort();
+                sorter = new MergeSort();
                 sorter.sort(data);
                 System.out.println("Data berhasil diurutkan menggunakan Merge Sort.");
                 return true;
             case "2":
-                System.out.println("Algoritma belum diimplementasikan. Silakan tambahkan class sorting di folder src/sort.");
-                return false;
+                sorter = new InsertionSort();
+                sorter.sort(data);
+                System.out.println("Data berhasil diurutkan menggunakan Insertion Sort.");
+                return true;
             case "3":
                 Arrays.sort(data);
                 System.out.println("Data berhasil diurutkan menggunakan Arrays.sort.");
