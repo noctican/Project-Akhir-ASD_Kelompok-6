@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.Scanner;
 import search.BinarySearch;
+import search.InterpolationSearch;
 import sort.InsertionSort;
 import sort.MergeSort;
 
@@ -176,7 +177,7 @@ public class Main {
     private static void searchingMenu(Scanner scanner, int[] data, boolean sorted) {
         System.out.println("\n## Pilih Algoritma Searching ##");
         System.out.println("1. Binary Search");
-        System.out.println("2. Algoritma Searching 2 (belum diimplementasikan)");
+        System.out.println("2. Interpolation Search");
         System.out.print("Pilih searching: ");
 
         String choice = scanner.nextLine().trim();
@@ -192,8 +193,13 @@ public class Main {
                 searcher = new BinarySearch();
                 break;
             case "2":
-                System.out.println("Algoritma belum diimplementasikan. Silakan tambahkan class searching di folder src/search.");
-                return;
+                if (!sorted) {
+                    System.out.println("Interpolation Search membutuhkan data yang sudah terurut.");
+                    System.out.println("Silakan lakukan sorting terlebih dahulu.");
+                    return;
+                }
+                searcher = new InterpolationSearch();
+                break;
             default:
                 System.out.println("Pilihan tidak valid.");
                 return;

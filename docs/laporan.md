@@ -39,7 +39,8 @@ Kelompok kami beranggotakan 4 orang, sehingga pembagian algoritma terdiri dari 2
     │   ├── SearchingAlgorithm.java
     │   └── SortingAlgorithm.java
     ├── search
-    │   └── BinarySearch.java
+    │   ├── BinarySearch.java
+    │   └── InterpolationSearch.java
     └── sort
         └── InsertionSort.java
 ```
@@ -89,7 +90,7 @@ Program dijalankan melalui `src/Main.java` dengan alur berikut:
 5. Jika pengguna memilih Searching, algoritma dipilih dari submenu, lalu pengguna diminta memasukkan target yang dicari.
 6. Menu utama berulang sampai pengguna memilih Keluar.
 
-Program menyimpan status apakah data sudah terurut dalam variabel `boolean sorted`. Binary Search menolak dijalankan jika status ini masih false, karena algoritma ini hanya bekerja pada data terurut.
+Program menyimpan status apakah data sudah terurut dalam variabel `boolean sorted`. Binary Search dan Interpolation Search menolak dijalankan jika status ini masih false, karena kedua algoritma tersebut hanya bekerja pada data terurut.
 
 Setiap algoritma didaftarkan pada submenu yang sesuai di `src/Main.java`. Untuk sorting, objek algoritma disimpan pada variabel bertipe `SortingAlgorithm`, lalu method `sort(data)` dipanggil. Untuk searching, variabel `searcher` bertipe `SearchingAlgorithm`, lalu method `search(data, target)` dipanggil. Karena kedua variabel bertipe interface, penambahan algoritma cukup dilakukan pada blok `switch` tanpa mengubah bagian program lain.
 
@@ -257,6 +258,90 @@ Hasil akhir: [-8, -2, 0, 5, 5]
 
 Proses pengurutan memerlukan waktu O(n) jika data sudah terurut dan O(n²) pada kasus terburuk, misalnya saat data terurut menurun. Proses pengurutan menggunakan ruang bantu O(1).
 
+### 4.3 Interpolation Search
+
+Interpolation Search berada di `src/search/InterpolationSearch.java` dan mengimplementasikan `SearchingAlgorithm`. Algoritma ini dapat dijalankan melalui opsi **2. Interpolation Search** pada submenu searching setelah data diurutkan. Berbeda dengan Binary Search yang selalu memeriksa indeks tengah, Interpolation Search memperkirakan posisi target secara proporsional berdasarkan perbandingan nilai `target` terhadap nilai pada batas bawah `data[low]` dan batas atas `data[high]`:
+
+```java
+pos = low + (int) (((long) target - data[low]) * (high - low) / ((long) data[high] - data[low]));
+```
+
+Selisih nilai dikonversi ke tipe `long` terlebih dahulu sebelum dikalikan agar terhindar dari overflow integer saat rentang nilai elemen sangat besar atau memuat bilangan negatif. Selain itu, terdapat dua penjagaan penting pada perulangan pencarian:
+
+1. Perulangan hanya berjalan selama `low <= high && target >= data[low] && target <= data[high]` agar hasil interpolasi `pos` selalu berada di dalam rentang indeks `[low, high]`.
+2. Jika `data[low] == data[high]`, posisi `pos` langsung ditetapkan ke `low` untuk mencegah pembagian dengan nol ketika seluruh elemen pada rentang pencarian bernilai sama.
+
+Pada setiap langkah, jika `data[pos]` sama dengan `target`, indeks `pos` langsung dikembalikan. Jika `data[pos]` lebih kecil dari `target`, batas bawah `low` digeser ke `pos + 1`. Sebaliknya, jika `data[pos]` lebih besar dari `target`, batas atas `high` digeser ke `pos - 1`. Jika target berada di luar rentang nilai atau batas bawah melewati batas atas, method mengembalikan `-1`.
+
+Implementasi lengkapnya sebagai berikut.
+
+```java
+package search;
+
+import interfaces.SearchingAlgorithm;
+
+public class InterpolationSearch implements SearchingAlgorithm {
+
+    @Override
+    public int search(int[] data, int target) {
+        int low = 0;
+        int high = data.length - 1;
+        int step = 1;
+
+        System.out.println("\nProses Interpolation Search:");
+        System.out.println("Target: " + target);
+
+        while (low <= high && target >= data[low] && target <= data[high]) {
+            int pos;
+            if (data[low] == data[high]) {
+                pos = low;
+            } else {
+                pos = low + (int) (((long) target - data[low]) * (high - low) / ((long) data[high] - data[low]));
+            }
+
+            System.out.println("Langkah " + step + ": low=" + low + ", high=" + high + ", pos=" + pos + ", data[pos]=" + data[pos]);
+
+            if (data[pos] == target) {
+                System.out.println("Data ditemukan pada indeks " + pos + ".");
+                return pos;
+            }
+            if (data[pos] < target) {
+                System.out.println("data[pos] < target, geser low ke " + (pos + 1));
+                low = pos + 1;
+            } else {
+                System.out.println("data[pos] > target, geser high ke " + (pos - 1));
+                high = pos - 1;
+            }
+
+            step++;
+        }
+
+        if (low <= high) {
+            System.out.println("Target berada di luar rentang [" + data[low] + ", " + data[high] + "] (low=" + low + ", high=" + high + ").");
+        }
+        System.out.println("Data tidak ditemukan.");
+        return -1;
+    }
+}
+```
+
+Pada setiap iterasi, program mencetak nilai `low`, `high`, `pos`, serta `data[pos]` beserta arah pergeseran batas pencarian. Contoh keluaran Interpolation Search untuk data terurut `[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]` dengan target `23`:
+
+```text
+Proses Interpolation Search:
+Target: 23
+Langkah 1: low=0, high=9, pos=2, data[pos]=8
+data[pos] < target, geser low ke 3
+Langkah 2: low=3, high=9, pos=3, data[pos]=12
+data[pos] < target, geser low ke 4
+Langkah 3: low=4, high=9, pos=4, data[pos]=16
+data[pos] < target, geser low ke 5
+Langkah 4: low=5, high=9, pos=5, data[pos]=23
+Data ditemukan pada indeks 5.
+```
+
+Dari sisi kompleksitas waktu, Interpolation Search memerlukan O(log(log n)) pada kasus rata-rata ketika nilai data tersebar secara seragam, dan O(1) pada kasus terbaik saat posisi estimasi pertama langsung tepat pada target. Pada kasus terburuk ketika sebaran nilai data sangat timpang, kompleksitas waktunya menjadi O(n). Algoritma ini menggunakan ruang bantu O(1) dan membutuhkan data yang sudah terurut secara menaik.
+
 ## 5. Pengujian
 
 Pengujian dilakukan secara manual dengan menjalankan program dan memberi input lewat terminal. Tabel di bawah ini merangkum skenario pengujian beserta hasilnya.
@@ -278,6 +363,10 @@ Pengujian dilakukan secara manual dengan menjalankan program dan memberi input l
 | 13 | Insertion Sort dengan angka negatif dan duplikat | 2, lalu 5 -2 5 0 -8, lalu `selesai`, lalu 1 dan 2 | Data terurut menjadi -8, -2, 0, 5, 5 dan empat langkah penyisipan ditampilkan | Sesuai |
 | 14 | Insertion Sort dengan satu elemen | 2, lalu 42, lalu `selesai`, lalu 1 dan 2 | Data tetap 42 dan hasil akhir ditampilkan tanpa langkah penyisipan | Sesuai |
 | 15 | Insertion Sort dengan 17 elemen | 2, lalu angka 16 sampai 0, lalu `selesai`, lalu 1 dan 2 | Data terurut dari 0 sampai 16 tanpa detail langkah penyisipan | Sesuai |
+| 16 | Interpolation Search data ditemukan | 2, lalu 2 5 8 12 16 23 38 56 72 91, lalu `selesai`, lalu 1 dan 2, lalu 2 dan 2 dan target 23 | Target ditemukan pada indeks 5 dalam empat langkah | Sesuai |
+| 17 | Interpolation Search data tidak ditemukan | 2, lalu 2 5 8 12 16 23 38 56 72 91, lalu `selesai`, lalu 1 dan 2, lalu 2 dan 2 dan target 35 | Program menampilkan langkah pencarian lalu menyatakan target di luar rentang dan tidak ditemukan | Sesuai |
+| 18 | Interpolation Search dengan elemen identik | 2, lalu 5 5 5 5, lalu `selesai`, lalu 1 dan 2, lalu 2 dan 2 dan target 5 | Target ditemukan pada indeks 0 pada langkah pertama tanpa pembagian nol | Sesuai |
+| 19 | Interpolation Search tanpa sorting | 2, lalu data acak, lalu 2 dan 2 | Program menolak dan meminta sorting lebih dulu | Sesuai |
 
 Kasus 8 sampai 10 berkaitan langsung dengan Binary Search. Berikut keluaran lengkap untuk kasus 9, pencarian target yang tidak ada di dalam data:
 
@@ -300,6 +389,21 @@ Pada kasus 10, program menampilkan pesan berikut dan langsung kembali ke menu ut
 ```text
 Binary Search membutuhkan data yang sudah terurut.
 Silakan lakukan sorting terlebih dahulu.
+```
+
+Kasus 16 sampai 19 menguji Interpolation Search. Berikut keluaran lengkap untuk kasus 17 ketika target `35` berada di antara elemen array tetapi tidak ditemukan:
+
+```text
+Proses Interpolation Search:
+Target: 35
+Langkah 1: low=0, high=9, pos=3, data[pos]=12
+data[pos] < target, geser low ke 4
+Langkah 2: low=4, high=9, pos=5, data[pos]=23
+data[pos] < target, geser low ke 6
+Target berada di luar rentang [38, 91] (low=6, high=9).
+Data tidak ditemukan.
+
+Hasil akhir: data 35 tidak ditemukan.
 ```
 
 ### 5.1 Uji kompilasi
@@ -337,7 +441,7 @@ https://github.com/noctican/Project-Akhir-ASD_Kelompok-6
 
 | No | Nama | NIM | Algoritma |
 | --- | --- | --- | --- |
-| 1 | Hudzaifah | 255150200111022 | - |
+| 1 | Hudzaifah | 255150200111022 | Interpolation Search |
 | 2 | Candra Andika Putra | 255150200111035 | Program utama, interface, Binary Search |
 | 3 | Muhammad Hafizh Raihan | 255150200111036 | - |
 | 4 | Naufal Fadhil Arkani | 255150200111037 | Insertion Sort |
