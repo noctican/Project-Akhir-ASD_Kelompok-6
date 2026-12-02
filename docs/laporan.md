@@ -42,7 +42,8 @@ Kelompok kami beranggotakan 4 orang, sehingga pembagian algoritma terdiri dari 2
     │   ├── BinarySearch.java
     │   └── InterpolationSearch.java
     └── sort
-        └── InsertionSort.java
+        ├── InsertionSort.java
+        └── MergeSort.java
 ```
 
 Pembagian folder mengikuti tanggung jawab masing-masing anggota. Setiap class sorting diletakkan di `src/sort` dan setiap class searching di `src/search`, sehingga tidak ada file yang sama-sama perlu diubah saat digabung.
@@ -342,6 +343,210 @@ Data ditemukan pada indeks 5.
 
 Dari sisi kompleksitas waktu, Interpolation Search memerlukan O(log(log n)) pada kasus rata-rata ketika nilai data tersebar secara seragam, dan O(1) pada kasus terbaik saat posisi estimasi pertama langsung tepat pada target. Pada kasus terburuk ketika sebaran nilai data sangat timpang, kompleksitas waktunya menjadi O(n). Algoritma ini menggunakan ruang bantu O(1) dan membutuhkan data yang sudah terurut secara menaik.
 
+### 4.4 Merge Sort
+
+Class `MergeSort` berada di `src/sort/MergeSort.java` dan mengimplementasikan `SortingAlgorithm`. Algoritma ini dapat dijalankan melalui opsi **1. Merge Sort** pada submenu sorting. Method `sort(int[] data)` mengurutkan data secara menaik langsung pada array yang sama.
+
+Merge Sort bekerja dengan prinsip *divide and conquer* yang terdiri atas tiga tahap. Tahap pertama adalah *divide*, yaitu membagi array menjadi dua bagian pada indeks tengah yang dihitung dengan:
+
+```java
+int mid = left + (right - left) / 2;
+```
+
+Tahap kedua adalah *conquer*, yaitu mengurutkan kedua bagian secara rekursif sampai setiap bagian hanya berisi satu elemen. Array dengan satu elemen sudah pasti terurut, sehingga kondisi `left >= right` menjadi kondisi berhenti rekursi. Tahap ketiga adalah *merge*, yaitu menggabungkan dua bagian yang telah terurut menjadi satu bagian terurut.
+
+Inti algoritma terdapat pada method `merge`. Method ini menyalin bagian kiri dan bagian kanan ke dua array bantu, yaitu `leftArr` dan `rightArr`. Dua penunjuk, `i` untuk `leftArr` dan `j` untuk `rightArr`, membandingkan elemen terdepan dari masing-masing array. Elemen yang lebih kecil ditulis kembali ke array asli pada posisi `k`, lalu penunjuk array tersebut digeser. Proses berulang sampai salah satu array habis, kemudian sisa elemen pada array lainnya disalin ke array asli. Karena kedua bagian sudah terurut, penggabungan hanya memerlukan satu kali penelusuran sehingga berjalan dalam waktu O(n).
+
+Kondisi `leftArr[i] <= rightArr[j]` menggunakan operator `<=` agar elemen bernilai sama tetap mempertahankan urutan semula. Dengan demikian, Merge Sort bersifat stabil.
+
+Implementasi lengkapnya sebagai berikut.
+
+```java
+package sort;
+
+import interfaces.SortingAlgorithm;
+
+public class MergeSort implements SortingAlgorithm {
+
+    private static final int BATAS_LOG = 16;
+
+    private boolean tampilkanLangkah;
+    private int step;
+
+    @Override
+    public void sort(int[] data) {
+        tampilkanLangkah = data.length <= BATAS_LOG;
+        step = 1;
+
+        System.out.println("\nProses Merge Sort:");
+        if (!tampilkanLangkah) {
+            System.out.println("(Data lebih dari " + BATAS_LOG + ", langkah detail tidak ditampilkan)");
+        } else {
+            System.out.println("Data awal: " + format(data, 0, data.length - 1));
+
+            System.out.println("\n=== FASE 1: PEMECAHAN (DIVIDE) ===");
+            System.out.println("Array dibagi dua terus sampai tiap bagian tinggal 1 elemen.");
+            tampilkanPemecahan(data, 0, data.length - 1, 0);
+
+            System.out.println("\n=== FASE 2: PENGGABUNGAN (MERGE) ===");
+            System.out.println("Bagian kecil digabung sambil diurutkan, sampai jadi satu array.\n");
+        }
+
+        mergeSort(data, 0, data.length - 1);
+
+        if (tampilkanLangkah) {
+            System.out.println("Hasil akhir: " + format(data, 0, data.length - 1));
+        }
+    }
+
+    private void tampilkanPemecahan(int[] data, int left, int right, int depth) {
+        String indent = "  ".repeat(depth);
+        String info = "(indeks " + left + ".." + right + ")";
+
+        if (left == right) {
+            System.out.println(indent + format(data, left, right) + " " + info + " -> 1 elemen, berhenti");
+            return;
+        }
+
+        int mid = left + (right - left) / 2;
+        System.out.println(indent + format(data, left, right) + " " + info
+                + " -> bagi jadi " + left + ".." + mid + " dan " + (mid + 1) + ".." + right);
+
+        tampilkanPemecahan(data, left, mid, depth + 1);
+        tampilkanPemecahan(data, mid + 1, right, depth + 1);
+    }
+
+    private void mergeSort(int[] data, int left, int right) {
+        // Base case
+        if (left >= right) {
+            return;
+        }
+
+        int mid = left + (right - left) / 2;
+
+        mergeSort(data, left, mid);
+        mergeSort(data, mid + 1, right);
+        merge(data, left, mid, right);
+    }
+
+    private void merge(int[] data, int left, int mid, int right) {
+        int sizeL = mid - left + 1;
+        int sizeR = right - mid;
+
+        // Array bantu
+        int[] leftArr = new int[sizeL];
+        int[] rightArr = new int[sizeR];
+
+        for (int i = 0; i < sizeL; i++) {
+            leftArr[i] = data[left + i];
+        }
+        for (int j = 0; j < sizeR; j++) {
+            rightArr[j] = data[mid + 1 + j];
+        }
+
+        int i = 0;
+        int j = 0;
+        int k = left;
+
+        // Ambil terkecil
+        while (i < sizeL && j < sizeR) {
+            // Stabil
+            if (leftArr[i] <= rightArr[j]) {
+                data[k] = leftArr[i];
+                i++;
+            } else {
+                data[k] = rightArr[j];
+                j++;
+            }
+            k++;
+        }
+
+        // Salin sisa
+        while (i < sizeL) {
+            data[k] = leftArr[i];
+            i++;
+            k++;
+        }
+        while (j < sizeR) {
+            data[k] = rightArr[j];
+            j++;
+            k++;
+        }
+
+        if (tampilkanLangkah) {
+            System.out.println("Langkah " + step + ":");
+            System.out.println("  Kiri  (indeks " + left + ".." + mid + ")    : " + format(leftArr, 0, sizeL - 1));
+            System.out.println("  Kanan (indeks " + (mid + 1) + ".." + right + ")    : " + format(rightArr, 0, sizeR - 1));
+            System.out.println("  Hasil gabungan          : " + format(data, left, right));
+            System.out.println();
+        }
+        step++;
+    }
+
+    private String format(int[] arr, int from, int to) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = from; i <= to; i++) {
+            sb.append(arr[i]);
+            if (i < to) {
+                sb.append(", ");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+}
+```
+
+Program menampilkan proses pengurutan dalam dua fase. Pada fase pemecahan, program mencetak pohon pembagian array dengan indentasi yang menunjukkan kedalaman rekursi, lengkap dengan rentang indeks tiap bagian. Pada fase penggabungan, setiap langkah mencetak isi bagian kiri, isi bagian kanan, dan hasil gabungannya. Hasil akhir dicetak satu kali setelah seluruh penggabungan selesai. Method `format(int[] arr, int from, int to)` membentuk teks sebagian array dengan `StringBuilder`. Jika jumlah elemen melebihi 16, pengurutan tetap berjalan dan hasilnya ditampilkan oleh program utama.
+
+Contoh keluaran Merge Sort untuk data `[5, -2, 5, 0, -8]` ditunjukkan di bawah ini.
+
+```text
+Proses Merge Sort:
+Data awal: [5, -2, 5, 0, -8]
+
+=== FASE 1: PEMECAHAN (DIVIDE) ===
+Array dibagi dua terus sampai tiap bagian tinggal 1 elemen.
+[5, -2, 5, 0, -8] (indeks 0..4) -> bagi jadi 0..2 dan 3..4
+  [5, -2, 5] (indeks 0..2) -> bagi jadi 0..1 dan 2..2
+    [5, -2] (indeks 0..1) -> bagi jadi 0..0 dan 1..1
+      [5] (indeks 0..0) -> 1 elemen, berhenti
+      [-2] (indeks 1..1) -> 1 elemen, berhenti
+    [5] (indeks 2..2) -> 1 elemen, berhenti
+  [0, -8] (indeks 3..4) -> bagi jadi 3..3 dan 4..4
+    [0] (indeks 3..3) -> 1 elemen, berhenti
+    [-8] (indeks 4..4) -> 1 elemen, berhenti
+
+=== FASE 2: PENGGABUNGAN (MERGE) ===
+Bagian kecil digabung sambil diurutkan, sampai jadi satu array.
+
+Langkah 1:
+  Kiri  (indeks 0..0)    : [5]
+  Kanan (indeks 1..1)    : [-2]
+  Hasil gabungan          : [-2, 5]
+
+Langkah 2:
+  Kiri  (indeks 0..1)    : [-2, 5]
+  Kanan (indeks 2..2)    : [5]
+  Hasil gabungan          : [-2, 5, 5]
+
+Langkah 3:
+  Kiri  (indeks 3..3)    : [0]
+  Kanan (indeks 4..4)    : [-8]
+  Hasil gabungan          : [-8, 0]
+
+Langkah 4:
+  Kiri  (indeks 0..2)    : [-2, 5, 5]
+  Kanan (indeks 3..4)    : [-8, 0]
+  Hasil gabungan          : [-8, -2, 0, 5, 5]
+
+Hasil akhir: [-8, -2, 0, 5, 5]
+```
+
+Pada contoh di atas, Langkah 3 menggabungkan `[0]` dan `[-8]` terlebih dahulu karena keduanya berasal dari pembagian yang sama, yaitu indeks 3 sampai 4. Hasil gabungan tersebut baru digabungkan dengan `[-2, 5, 5]` pada Langkah 4. Urutan ini menunjukkan bahwa Merge Sort hanya menggabungkan dua bagian yang masing-masing sudah terurut.
+
+Dari sisi kompleksitas, Merge Sort memerlukan waktu O(n log n) pada kasus terbaik, rata-rata, maupun terburuk. Array dibagi dua secara berulang sehingga terbentuk sekitar log n tingkat, dan pada setiap tingkat seluruh n elemen diproses satu kali saat penggabungan. Algoritma ini membutuhkan ruang bantu O(n) untuk array `leftArr` dan `rightArr`, serta bersifat stabil. Karena kinerjanya tidak bergantung pada susunan data awal, Merge Sort sesuai untuk data berjumlah besar.
+
 ## 5. Pengujian
 
 Pengujian dilakukan secara manual dengan menjalankan program dan memberi input lewat terminal. Tabel di bawah ini merangkum skenario pengujian beserta hasilnya.
@@ -367,6 +572,10 @@ Pengujian dilakukan secara manual dengan menjalankan program dan memberi input l
 | 17 | Interpolation Search data tidak ditemukan | 2, lalu 2 5 8 12 16 23 38 56 72 91, lalu `selesai`, lalu 1 dan 2, lalu 2 dan 2 dan target 35 | Program menampilkan langkah pencarian lalu menyatakan target di luar rentang dan tidak ditemukan | Sesuai |
 | 18 | Interpolation Search dengan elemen identik | 2, lalu 5 5 5 5, lalu `selesai`, lalu 1 dan 2, lalu 2 dan 2 dan target 5 | Target ditemukan pada indeks 0 pada langkah pertama tanpa pembagian nol | Sesuai |
 | 19 | Interpolation Search tanpa sorting | 2, lalu data acak, lalu 2 dan 2 | Program menolak dan meminta sorting lebih dulu | Sesuai |
+| 20 | Merge Sort dengan angka negatif dan duplikat | 2, lalu 5 -2 5 0 -8, lalu `selesai`, lalu 1 dan 1 | Data terurut menjadi -8, -2, 0, 5, 5 dan empat langkah penggabungan ditampilkan | Sesuai |
+| 21 | Merge Sort dengan satu elemen | 2, lalu 42, lalu `selesai`, lalu 1 dan 1 | Data tetap 42, fase pemecahan menampilkan satu elemen, tanpa langkah penggabungan | Sesuai |
+| 22 | Merge Sort dengan 17 elemen | 2, lalu angka 16 sampai 0, lalu `selesai`, lalu 1 dan 1 | Data terurut dari 0 sampai 16 tanpa detail langkah | Sesuai |
+| 23 | Merge Sort pada data acak lalu Binary Search | 1, lalu 10, lalu 1 dan 1, lalu 2 dan 1 dengan target yang ada | Data terurut dan target ditemukan | Sesuai |
 
 Kasus 8 sampai 10 berkaitan langsung dengan Binary Search. Berikut keluaran lengkap untuk kasus 9, pencarian target yang tidak ada di dalam data:
 
@@ -443,5 +652,5 @@ https://github.com/noctican/Project-Akhir-ASD_Kelompok-6
 | --- | --- | --- | --- |
 | 1 | Hudzaifah | 255150200111022 | Interpolation Search |
 | 2 | Candra Andika Putra | 255150200111035 | Program utama, interface, Binary Search |
-| 3 | Muhammad Hafizh Raihan | 255150200111036 | - |
+| 3 | Muhammad Hafizh Raihan | 255150200111036 | Merge Sort |
 | 4 | Naufal Fadhil Arkani | 255150200111037 | Insertion Sort |
